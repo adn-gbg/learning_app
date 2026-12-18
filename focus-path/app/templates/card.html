@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{{ card.id }} {{ card.title }} - Focus Path{% endblock %}
+{% block body_class %}card-page has-bottom-bar{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('pages.course', key=course_key) }}">{{ card.course }}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ card.id }}</span>{% endblock %}
+{% block main %}
+{% set via = navigation.via %}
+{% set deep = views.deep %}
+<article class="card page" data-card-id="{{ card.id }}" data-status="{{ progress.status }}">
+  <div class="card-top">
+    <a class="back-link" href="{{ url_for(navigation.top_link.endpoint, **navigation.top_link.args) }}">&lsaquo; {{ navigation.top_link.label }}</a>
+    <span class="position">Card {{ navigation.position }} of {{ navigation.total }}{% if via or navigation.group_name != navigation.top_link.label %} in {{ navigation.group_name|lower }}{% endif %}</span>
+  </div>
+  <progress value="{{ navigation.position }}" max="{{ navigation.total }}" aria-label="Position in {{ navigation.group_name }}"></progress>
+
+  <header class="card-header">
+    <p class="card-code">{{ card.id }}{% if card.core %} <span class="tag tag-core"><span aria-hidden="true">&#9733;</span> Core</span>{% endif %}</p>
+    <h1>{{ card.title }}</h1>
+  </header>
+
+  <p class="big-idea"><span class="label">Big idea</span> {{ views.big_idea|safe }}</p>
+
+  <div class="prose explanation">{{ views.explanation|safe }}</div>
+
+  {% if views.practice %}
+  <section class="section section-practice">
+    <h2>In practice</h2>
+    <div class="prose">{{ views.practice|safe }}</div>
+  </section>
+  {% endif %}
+
+  {% if views.math %}
+  <section class="section section-math">
+    <h2>Math in plain words</h2>
+    <div class="prose">{{ views.math|safe }}</div>
+  </section>
+  {% endif %}
+
+  {% if card.widget_name %}
+  <section class="section-lab wide">
+    <h2>Lab idea</h2>
+    <p><strong>{{ views.widget_name|safe }}.</strong> {{ views.widget_brief|safe }}</p>
+    {% if widget_slug %}
+    <p><button type="button" class="button" data-widget="{{ widget_slug }}" aria-expanded="false" aria-controls="widget-root">Try it</button></p>
+    <div id="widget-root" class="lab-panel" tabindex="-1" aria-label="Interactive: {{ card.widget_name }}" role="group" hidden></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="section section-check">
+    <h2>Check yourself</h2>
+    <p class="check-question">{{ views.check_question|safe }}</p>
+    <details class="answer">
+      <summary class="button">Show answer</summary>
+      <p class="check-answer">{{ views.check_answer|safe }}</p>
+      <div class="rating" role="group" aria-label="How did that go?">
+        <button type="button" class="button" data-rating="known" aria-pressed="{{ 'true' if progress.status == 'known' else 'false' }}">Got it</button>
+        <button type="button" class="button" data-rating="review" aria-pressed="{{ 'true' if progress.status == 'review' else 'false' }}">Review again</button>
+      </div>
+      <p class="rating-note" role="status" aria-live="polite">{% if progress.status == 'review' and progress.due_at %}Coming back on {{ progress.due_at }}.{% endif %}</p>
+    </details>
+  </section>
+
+  <details class="deep-dive wide" id="deep-dive" {{ 'open' if deep_open }}>
+    <summary class="button deep-toggle">
+      <span class="when-closed">Open deep dive (about {{ deep.minutes }} min)</span>
+      <span class="when-open">Close deep dive</span>
+    </summary>
+    <div class="deep-body">
+      <nav class="chips" aria-label="Sections of the deep dive">
+        {% for section in deep.sections %}
+        <a class="chip" href="#{{ section.slug }}">{{ section.title }}</a>
+        {% endfor %}
+      </nav>
+      {% for section in deep.sections %}
+      <section class="deep-section deep-{{ section.slug }}" id="{{ section.slug }}">
+        <h2>{{ section.title }}</h2>
+        {% if section.quiz %}
+        <ol class="quiz">
+          {% for item in section.quiz %}
+          <li>
+            <p class="quiz-question">{{ item.question|safe }}</p>
+            <details class="quiz-answer">
+              <summary class="button button-small">Show answer</summary>
+              <p class="quiz-answer-text">{{ item.answer|safe }}</p>
+            </details>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <div class="prose{{ ' reading-list' if section.slug == 'deep-read-for-this-card' }}">{{ section.html|safe }}</div>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="more note-box" {{ 'open' if note }}>
+    <summary>My note{{ ' (saved)' if note }}</summary>
+    <label class="visually-hidden" for="note-text">Private note for this card</label>
+    <textarea id="note-text" rows="4" maxlength="{{ note_max_length }}" placeholder="Only you see this. It saves as you type.">{{ note }}</textarea>
+    <p class="note-status" role="status" aria-live="polite"></p>
+  </details>
+  <details class="more">
+    <summary>Free sources ({{ card.sources|length }})</summary>
+    <ul>
+      {% for title, url in card.sources %}
+      <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+  <details class="more">
+    <summary>Lessons covered ({{ card.covers|length }})</summary>
+    <ul>
+      {% for lesson in card.covers %}
+      <li>{{ lesson.course }} {{ lesson.code }} {{ lesson.title }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+</article>
+{% endblock %}
+{% block bottom_bar %}
+{% set via = navigation.via %}{# a block does not see what another block set #}
+<nav class="bottom-bar" aria-label="Previous and next card">
+  <span class="bar-course">{{ card.course }}</span>
+  <span class="bar-pager">
+    {% if navigation.previous_id %}
+    <a class="icon-button" rel="prev" href="{{ card_url(navigation.previous_id, via) }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="visually-hidden">Previous card</span></a>
+    {% else %}<span class="icon-button is-disabled" aria-hidden="true"></span>{% endif %}
+    <span class="bar-position"><span class="bar-group">{{ navigation.group_name }}</span> {{ navigation.position }}/{{ navigation.total }}</span>
+    {% if navigation.next_id %}
+    <a class="icon-button" href="{{ card_url(navigation.next_id, via) }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="visually-hidden">Next card</span></a>
+    {% else %}<span class="icon-button is-disabled" aria-hidden="true"></span>{% endif %}
+  </span>
+  <span class="bar-actions">
+  <button type="button" class="done-button" data-done aria-pressed="{{ 'true' if progress.status == 'known' else 'false' }}">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    Done
+  </button>
+  {% if navigation.next_id %}
+  <a class="button button-primary bar-next" rel="next" href="{{ card_url(navigation.next_id, via) }}">Next</a>
+  {% else %}
+  <a class="button button-primary bar-next" rel="next" href="{{ url_for(navigation.end.endpoint, **navigation.end.args) }}">{{ navigation.end.label }}</a>
+  {% endif %}
+  </span>
+</nav>
+{% endblock %}
+{% block scripts %}
+{% if widget_slug %}<script type="module" src="{{ url_for('static', filename='js/widgets/loader.js') }}"></script>{% endif %}
+<script type="application/json" id="term-data">{{ term_data|tojson }}</script>
+<span id="popover" class="popover" role="tooltip" hidden>
+  <span class="popover-head"><strong class="popover-term"></strong> <span class="tag popover-tag"></span></span>
+  <span class="popover-definition"></span>
+  <span class="popover-example"></span>
+  <span class="popover-actions">
+    <a class="popover-link" href="#">Open in glossary</a>
+    <button type="button" class="link-button popover-hide">Stop underlining this</button>
+  </span>
+</span>
+<script type="module" src="{{ url_for('static', filename='js/glossary.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/progress.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/note.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/deepdive.js') }}"></script>
+{% endblock %}

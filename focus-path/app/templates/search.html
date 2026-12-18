@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Search - Focus Path{% endblock %}
+{% block breadcrumb %}Search{% endblock %}
+{% block top_search %}{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>Search</h1>
+  <form class="search-form" action="{{ url_for('pages.search_page') }}" method="get" role="search">
+    <label class="visually-hidden" for="q">Search cards, lessons and glossary</label>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="A word, a card code, or a lesson code like 05.03" autofocus>
+    <button class="button button-primary" type="submit">Search</button>
+  </form>
+  {% if query %}
+    {% if results %}
+    <p class="lead">{{ results|length }} result{{ 's' if results|length != 1 }} in the {{ track_name }} track.</p>
+    <ul class="results">
+      {% for hit in results %}
+      <li data-track="{{ hit.track }}">
+        {% if hit.kind == 'term' %}
+        <a href="{{ url_for('pages.glossary') }}#term-{{ hit.term_id }}">{{ hit.title }}</a>
+        {% else %}
+        <a href="{{ card_url(hit.card_id) }}{{ '#' ~ hit.anchor if hit.anchor }}"><span class="code">{{ hit.card_id }}</span> {{ hit.title }}</a>
+        {% endif %}
+        <span class="result-label">{{ hit.label }}</span>
+        <span class="result-excerpt">{{ hit.excerpt }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="lead">Nothing found for "{{ query }}" in the {{ track_name }} track. Try a shorter word.</p>
+    {% for other in other_track_hits %}
+    <p class="lead"><a href="{{ url_for('pages.switch_track', key=other.key, q=query) }}">{{ other.count }} result{{ 's' if other.count != 1 }} in the {{ other.name }} track</a></p>
+    {% endfor %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

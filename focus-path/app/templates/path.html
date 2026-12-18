@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_tag %}
+{% block title %}Core path - Focus Path{% endblock %}
+{% block breadcrumb %}Core path{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>Core path</h1>
+  {% if duration %}<p class="lead">{{ duration[0]|upper }}{{ duration[1:] }}.</p>{% endif %}
+  {% for week in weeks %}
+  <section class="week {{ 'week-current' if week.week == current_week_number }}">
+    <h2>Week {{ week.week }}{% if week.week == current_week_number %} <span class="tag">You are here</span>{% endif %}</h2>
+    <p class="week-build">Build: {{ week.build }}</p>
+    <ol class="card-list">
+      {% for card in week.cards %}
+      <li><a href="{{ card_url(card.id, 'path') }}"><span class="code">{{ card.id }}</span> {{ card.title }}</a>{{ status_tag(statuses.get(card.id)) }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  {% if note %}<p class="path-note">{{ note|safe }}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Projects - Focus Path{% endblock %}
+{% block breadcrumb %}Projects{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>Projects</h1>
+  <p class="lead">{{ intro|safe }}</p>
+  {% for project in projects %}
+  <section class="project" data-project="{{ loop.index }}">
+    <h2>{{ project.title }}</h2>
+    {% if project.goal %}<p><strong>Goal:</strong> {{ project.goal|safe }}</p>{% endif %}
+    <p class="project-count" aria-live="polite"><span class="done-count">{{ project.tasks|selectattr('done')|list|length }}</span> of {{ project.tasks|length }} done</p>
+    <ul class="checklist">
+      {% for task in project.tasks %}
+      <li><label><input type="checkbox" data-task-id="{{ task.id }}" {{ 'checked' if task.done }}> <span>{{ task.html|safe }}</span></label></li>
+      {% endfor %}
+    </ul>
+    {% if project.done_when %}<p><strong>Done when:</strong> {{ project.done_when|safe }}</p>{% endif %}
+    {% if project.if_stuck %}<p><strong>If stuck for 30 minutes:</strong> {{ project.if_stuck|safe }}</p>{% endif %}
+    <details class="more">
+      <summary>Cards for this project ({{ project.cards|length }})</summary>
+      <ul class="inline-list">
+        {% for card in project.cards %}
+        <li><a href="{{ card_url(card.id) }}">{{ card.id }} {{ card.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </section>
+  {% endfor %}
+  {% for section in sections %}
+  <details class="more project-extra">
+    <summary>{{ section.title }}</summary>
+    <div class="prose">{{ section.html|safe }}</div>
+  </details>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% macro status_tag(status) -%}
+{%- if status == 'known' %}<span class="tag tag-known">Known</span>
+{%- elif status == 'review' %}<span class="tag tag-review">To review</span>
+{%- elif status == 'read' %}<span class="tag">Read</span>{% endif -%}
+{%- endmacro %}

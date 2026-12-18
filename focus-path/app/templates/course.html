@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_tag %}
+{% block title %}{{ course_name }} - Focus Path{% endblock %}
+{% block breadcrumb %}{{ course_name }}{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>{{ course_name }}</h1>
+  {# A course with one part shows that part's intro under the title; with several it groups the cards by part. #}
+  {% if parts|length == 1 and parts[0].intro %}<p class="lead">{{ parts[0].intro }}</p>{% endif %}
+  {% for part in parts %}
+  <section class="course-part">
+    {% if parts|length > 1 %}
+    <h2>Part {{ part.number }}: {{ part.name }}</h2>
+    {% if part.intro %}<p class="lead">{{ part.intro }}</p>{% endif %}
+    {% endif %}
+    <ol class="card-list card-list-spaced">
+      {% for card in part.cards %}
+      <li>
+        <a href="{{ card_url(card.id) }}"><span class="code">{{ card.id }}</span> {{ card.title }}</a>
+        <span class="tags">{% if card.core %}<span class="tag tag-core"><span aria-hidden="true">&#9733;</span> Core</span>{% endif %}{{ status_tag(statuses.get(card.id)) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</section>
+{% endblock %}

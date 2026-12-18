@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["browser: needs a real browser through Playwright (slower)"]
+
+[tool.ruff.format]
+# the content files hold Python examples that the learner owns; never reformat them
+exclude = ["*.md", "content/*", "backups/*"]

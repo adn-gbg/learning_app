@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}" data-font="{{ font }}" data-focus="{{ focus }}" data-size="{{ font_size }}" data-sidebar="{{ sidebar_state }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Focus Path{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/shell.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/codeblocks.js') }}"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="site-header">
+    <button type="button" class="icon-button" id="menu-button" aria-controls="sidebar"
+            aria-expanded="{{ 'true' if sidebar_state == 'open' else 'false' }}">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <a class="brand" href="{{ url_for('pages.home') }}">Focus Path</a>
+    <nav class="track-switch" aria-label="Track">
+      {% for item in tracks %}
+      <a href="{{ url_for('pages.switch_track', key=item.key) }}" title="{{ item.title }}"
+         {{ 'aria-current=true' if item.key == track }}>{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+    <nav class="crumbs" aria-label="You are here">{% block breadcrumb %}{% endblock %}</nav>
+    {% block top_search %}
+    <form class="top-search" action="{{ url_for('pages.search_page') }}" method="get" role="search">
+      <label class="visually-hidden" for="top-search">Search</label>
+      <input id="top-search" name="q" type="search" placeholder="Search (/)" autocomplete="off">
+    </form>
+    {% endblock %}
+    <div class="text-size" role="group" aria-label="Text size" data-sizes="{{ font_sizes|join(',') }}">
+      {% for step, label, shown in [(-1, 'Smaller text', 'A-'), (1, 'Larger text', 'A+')] %}
+      <button type="button" class="icon-button font-step" data-step="{{ step }}"><span aria-hidden="true">{{ shown }}</span><span class="visually-hidden">{{ label }}</span></button>
+      {% endfor %}
+    </div>
+    <button type="button" class="icon-button theme-toggle" id="theme-toggle"><span id="theme-toggle-label">Theme</span></button>
+    <details class="settings">
+      <summary>Settings</summary>
+      <div class="settings-panel">
+        <div class="text-size-in-settings" role="group" aria-label="Text size">
+          <span class="settings-legend">Text size</span>
+          {% for step, label, shown in [(-1, 'Smaller text', 'A-'), (1, 'Larger text', 'A+')] %}
+          <button type="button" class="icon-button font-step" data-step="{{ step }}"><span aria-hidden="true">{{ shown }}</span><span class="visually-hidden">{{ label }}</span></button>
+          {% endfor %}
+        </div>
+        <fieldset>
+          <legend>Theme</legend>
+          {% for value, label in [('auto', 'Match my device'), ('light', 'Light'), ('dark', 'Dark')] %}
+          <label><input type="radio" name="theme" value="{{ value }}" {{ 'checked' if theme == value }}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        <fieldset>
+          <legend>Font</legend>
+          {% for value, label in [('standard', 'Standard'), ('readable', 'Easier to read (Atkinson Hyperlegible)')] %}
+          <label><input type="radio" name="font" value="{{ value }}" {{ 'checked' if font == value }}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        <label class="switch-row">
+          <input type="checkbox" id="focus-switch" {{ 'checked' if focus == 'on' }}>
+          Focus mode (press f)
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="deep-switch" {{ 'checked' if deep_open }}>
+          Always open deep dives
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="terms-switch" {{ 'checked' if terms_on }}>
+          Underline terms that have help
+        </label>
+        {% if hidden_term_count %}
+        <p class="settings-note">{{ hidden_term_count }} hidden.
+          <button type="button" class="link-button" id="show-hidden-terms">Underline them again</button></p>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+  <div class="focus-bar" id="focus-bar">
+    <button type="button" class="button" id="focus-leave">Leave focus mode (f)</button>
+    <button type="button" class="button" id="focus-timer-button">Start 25 minute timer</button>
+    <span id="focus-timer" role="timer"></span>
+  </div>
+  <div class="shell">
+    {% include "_sidebar.html" %}
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="panel" tabindex="-1">
+      {% block main %}{% endblock %}
+    </main>
+  </div>
+  {% block bottom_bar %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+progress.db
+progress.db-*
+link_report.md
+test-artifacts/
+backups/
+screenshots/

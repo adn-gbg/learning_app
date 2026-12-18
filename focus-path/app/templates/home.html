@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_tag %}
+{% block main %}
+<section class="home page">
+  <p class="eyebrow">Week {{ week.week }} of {{ week_count }}</p>
+  <p class="week-build">This week you build: {{ week.build }}</p>
+
+  <a class="button button-primary button-large" href="{{ card_url(continue_card.id, continue_via) }}">
+    <span class="button-label">{{ 'Continue' if has_started else 'Start' }}</span>
+    <span class="button-detail">{{ continue_card.id }} {{ continue_card.title }}</span>
+  </a>
+
+  {% if due_count %}
+  <p class="due-note"><a href="{{ url_for('pages.review') }}">{{ due_count }} card{{ 's' if due_count != 1 }} due for review</a></p>
+  {% endif %}
+  {% for other in other_track_due %}
+  <p class="due-note"><a href="{{ url_for('pages.switch_track', key=other.key) }}">{{ other.count }} more due in the {{ other.name }} track</a></p>
+  {% endfor %}
+
+  <h2 class="quiet-heading">This week's cards</h2>
+  <ol class="card-list">
+    {% for card in week_cards %}
+    <li><a href="{{ card_url(card.id, 'path') }}"><span class="code">{{ card.id }}</span> {{ card.title }}</a>{{ status_tag(statuses.get(card.id)) }}</li>
+    {% endfor %}
+  </ol>
+
+  <ul class="inline-list home-links">
+    <li><a href="{{ url_for('pages.path') }}">Read: the whole core path</a></li>
+    <li><a href="{{ url_for('pages.review') }}">Practise: review</a></li>
+    <li><a href="{{ url_for('pages.projects') }}">Build: your projects</a></li>
+  </ul>
+
+  <h2 class="quiet-heading">Browse {{ 'a course' if courses|length > 1 else 'the course' }}</h2>
+  <ul class="inline-list">
+    {% for course in courses %}
+    <li><a href="{{ url_for('pages.course', key=course.key) }}">{{ course.name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

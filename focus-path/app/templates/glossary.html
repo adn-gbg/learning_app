@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Glossary - Focus Path{% endblock %}
+{% block breadcrumb %}Glossary{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>Glossary</h1>
+  <p class="lead">{{ terms|length }} terms.
+    Show:
+    {% for value, label in [(None, 'All'), ('math', 'Math'), ('tech', 'Technical')] %}
+    {% if kind == value %}<strong>{{ label }}</strong>{% else %}<a href="{{ url_for('pages.glossary', type=value) }}">{{ label }}</a>{% endif %}{{ ' · ' if not loop.last }}
+    {% endfor %}
+  </p>
+  <dl class="glossary">
+    {% for term in terms %}
+    <div class="glossary-entry" id="term-{{ term.id }}">
+      <dt>{{ term.term }} <span class="tag">{{ term.type }}</span>
+        {% if term.aliases %}<span class="aliases">also: {{ term.aliases|join(', ') }}</span>{% endif %}</dt>
+      <dd>{{ term.definition }} <span class="example">e.g. {{ term.example }}</span></dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endblock %}

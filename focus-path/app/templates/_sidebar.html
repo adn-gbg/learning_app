@@ -1,0 +1,33 @@
+<aside class="sidebar" id="sidebar" aria-label="Course navigation">
+  <ul class="side-links">
+    {% for endpoint, label in [('pages.path', 'Core path'), ('pages.glossary', 'Glossary'), ('pages.projects', 'Projects')] %}
+    <li><a href="{{ url_for(endpoint) }}" {{ 'aria-current=page' if request.endpoint == endpoint }}>{{ label }}</a></li>
+    {% endfor %}
+    <li><a href="{{ url_for('pages.review') }}" {{ 'aria-current=page' if request.endpoint == 'pages.review' }}>Review{% if sidebar.due_count %} <span class="count-badge">{{ sidebar.due_count }} due</span>{% endif %}</a></li>
+    <li class="only-narrow"><a href="{{ url_for('pages.search_page') }}">Search</a></li>
+  </ul>
+  <div class="side-groups">
+    {% for group in sidebar.groups %}
+    <details class="side-group" data-group="{{ group.key }}" data-holds-current="{{ 'true' if group.holds_current else 'false' }}" {{ 'open' if group.open }}>
+      <summary>
+        <span class="side-part">Part {{ group.number }}</span>
+        <span class="side-name">{{ group.name }}</span>
+        <span class="side-count" aria-label="{{ group.done }} of {{ group.total }} done">{{ group.done }}/{{ group.total }}</span>
+      </summary>
+      <ol class="side-cards">
+        {% for card in group.cards %}
+        <li>
+          <a class="side-card" href="{{ card_url(card.id) }}" data-status="{{ card.status }}" {{ 'aria-current=page' if card.current }}>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="side-id">{{ card.id }}</span>
+            <span class="side-title">{{ card.title }}</span>
+            {% if card.core %}<span class="star" role="img" aria-label="core">&#9733;</span>{% endif %}
+            {% if card.status != 'new' %}<span class="visually-hidden">({{ card.status }})</span>{% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </details>
+    {% endfor %}
+  </div>
+</aside>

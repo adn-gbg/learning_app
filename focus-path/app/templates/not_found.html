@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found - Focus Path{% endblock %}
+{% block breadcrumb %}Not found{% endblock %}
+{% block main %}
+<section class="list-page page">
+  <h1>That page does not exist</h1>
+  <p><a class="button button-primary" href="{{ url_for('pages.home') }}">Go to the home page</a></p>
+</section>
+{% endblock %}
